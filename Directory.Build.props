@@ -1,0 +1,3 @@
+﻿<Project>
+  <!-- Stops MSBuild from picking up a Directory.Build.props in a parent folder (D:\_RouterCode has one from an older build). -->
+</Project>

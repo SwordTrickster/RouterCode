@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{FDEADA9F-8DFC-4F4B-9B59-0A793AC5BBE9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RouterCode.Core", "src\RouterCode.Core\RouterCode.Core.csproj", "{54D2D6AE-0D50-4AAD-BE27-519CB7333D78}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "routercode-gui", "src\routercode-gui\routercode-gui.csproj", "{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{54D2D6AE-0D50-4AAD-BE27-519CB7333D78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54D2D6AE-0D50-4AAD-BE27-519CB7333D78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54D2D6AE-0D50-4AAD-BE27-519CB7333D78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54D2D6AE-0D50-4AAD-BE27-519CB7333D78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{54D2D6AE-0D50-4AAD-BE27-519CB7333D78} = {FDEADA9F-8DFC-4F4B-9B59-0A793AC5BBE9}
+		{9AE519A4-96C7-4E78-BBFE-B60AE6CDB151} = {FDEADA9F-8DFC-4F4B-9B59-0A793AC5BBE9}
+	EndGlobalSection
+EndGlobal

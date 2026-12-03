@@ -1,0 +1,11 @@
+RouterCode 1.21.0 - source
+==========================
+Build (needs the .NET 8 SDK):   powershell -ExecutionPolicy Bypass -File build.ps1
+Before building, build.ps1 runs the safety self-test (tests\RouterCode.SelfTest); a failure stops the build.
+Result:                          publish\routercode-gui.exe  (single portable file)
+
+Directory.Build.props is empty on purpose: it stops MSBuild from picking up
+build settings from parent folders.
+
+Settings (routercode.json, encrypted key), saved chats (sessions\) and the
+model list (models-cache.json) are stored next to the exe.

@@ -1,0 +1,21 @@
+# build output
+bin/
+obj/
+/publish/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# files RouterCode writes next to the exe while running (settings with your encrypted key, chats, caches)
+routercode.json
+sessions/
+models-cache.json
+/lang/
+mcp.json
+hooks.json
+commands/
+
+# never commit keys
+.env
+*.key
