@@ -656,6 +656,13 @@
   "Key OK.": "Sleutel OK.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Sleutellimiet {0}, nog {1} over — dit is de eigen limiet van de sleutel, niet je accountsaldo",
   "{0} of {1} key limit left": "{0} van {1} sleutellimiet over",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Je werkelijke accountsaldo (kan lager zijn): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Je werkelijke accountsaldo (kan lager zijn): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "Het gesprek nadert de contextlimiet van het model — het wordt samengevat vóór de volgende stap…",
+  "The conversation is too long for this model — compacting it and trying again…": "Het gesprek is te lang voor dit model — het wordt samengevat en opnieuw geprobeerd…",
+  "Conversation compacted ({0} messages → summary).": "Gesprek samengevat ({0} berichten → samenvatting).",
+  "Summarising part {0} of {1}…": "Deel {0} van {1} wordt samengevat…",
+  "before compaction": "vóór het samenvatten",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "De volledige chat van vóór het samenvatten blijft als \"{0}\" in de chatlijst bewaard.",
+  "Could not keep a copy of the full chat: {0}": "Kon geen kopie van de volledige chat bewaren: {0}"
  }
 }

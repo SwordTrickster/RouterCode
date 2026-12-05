@@ -656,6 +656,13 @@
   "Key OK.": "Clave correcta.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Límite de la clave {0}, quedan {1} — es el límite propio de la clave, no el saldo de tu cuenta",
   "{0} of {1} key limit left": "Quedan {0} de {1} del límite de la clave",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "El saldo real de tu cuenta (puede ser menor): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "El saldo real de tu cuenta (puede ser menor): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "La conversación se acerca al límite de contexto del modelo — se resume antes del siguiente paso…",
+  "The conversation is too long for this model — compacting it and trying again…": "La conversación es demasiado larga para este modelo — se resume y se vuelve a intentar…",
+  "Conversation compacted ({0} messages → summary).": "Conversación resumida ({0} mensajes → resumen).",
+  "Summarising part {0} of {1}…": "Resumiendo la parte {0} de {1}…",
+  "before compaction": "antes del resumen",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "El chat completo de antes del resumen se conserva como «{0}» en la lista de chats.",
+  "Could not keep a copy of the full chat: {0}": "No se pudo conservar una copia del chat completo: {0}"
  }
 }

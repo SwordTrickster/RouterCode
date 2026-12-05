@@ -8,10 +8,10 @@ using System.Runtime.Versioning;
 
 [assembly: AssemblyCompany("routercode-gui")]
 [assembly: AssemblyConfiguration("Release")]
-[assembly: AssemblyFileVersion("1.21.0.0")]
-[assembly: AssemblyInformationalVersion("1.21.0")]
+[assembly: AssemblyFileVersion("1.21.1.0")]
+[assembly: AssemblyInformationalVersion("1.21.1")]
 [assembly: AssemblyProduct("RouterCode")]
 [assembly: AssemblyTitle("routercode-gui")]
 [assembly: TargetPlatform("Windows7.0")]
 [assembly: SupportedOSPlatform("Windows7.0")]
-[assembly: AssemblyVersion("1.21.0.0")]
+[assembly: AssemblyVersion("1.21.1.0")]

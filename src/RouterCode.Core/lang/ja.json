@@ -656,6 +656,13 @@
   "Key OK.": "キーは有効です。",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "キーの上限 {0}、残り {1} — これはキー自体の上限で、アカウント残高ではありません",
   "{0} of {1} key limit left": "キー上限 {1} のうち残り {0}",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "実際のアカウント残高 (これより少ない場合があります): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "実際のアカウント残高 (これより少ない場合があります): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "会話がモデルのコンテキスト上限に近づいています — 次のステップの前に要約します…",
+  "The conversation is too long for this model — compacting it and trying again…": "会話がこのモデルには長すぎます — 要約してから再試行します…",
+  "Conversation compacted ({0} messages → summary).": "会話を要約しました ({0} 件のメッセージ → 要約)。",
+  "Summarising part {0} of {1}…": "{1} 件中 {0} 件目を要約しています…",
+  "before compaction": "要約前",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "要約前の完全なチャットは、チャット一覧に「{0}」として保存されています。",
+  "Could not keep a copy of the full chat: {0}": "完全なチャットのコピーを保存できませんでした: {0}"
  }
 }

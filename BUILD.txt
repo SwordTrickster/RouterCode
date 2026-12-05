@@ -1,4 +1,4 @@
-RouterCode 1.21.0 - source
+RouterCode 1.21.1 - source
 ==========================
 Build (needs the .NET 8 SDK):   powershell -ExecutionPolicy Bypass -File build.ps1
 Before building, build.ps1 runs the safety self-test (tests\RouterCode.SelfTest); a failure stops the build.

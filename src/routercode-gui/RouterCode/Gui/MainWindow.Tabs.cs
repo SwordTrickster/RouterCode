@@ -19,7 +19,7 @@ namespace RouterCode.Gui;
 
 internal sealed partial class MainWindow
 {
-    private sealed class SessionHost : IAgentHost, IImageHost, IFileWatchHost, ITodoHost
+    private sealed class SessionHost : IAgentHost, IImageHost, IFileWatchHost, ITodoHost, ICompactHost
     {
         private readonly MainWindow _window;
         private readonly ChatTab _tab;
@@ -46,6 +46,8 @@ internal sealed partial class MainWindow
             => RecordCheckpoint(_tab, path, original, tooLarge);
         public void Todos(System.Collections.Generic.IReadOnlyList<TodoItem> items)
             => Dispatcher.UIThread.Post(() => _window.ShowTodos(_tab, items));
+        public void Compacted(System.Text.Json.Nodes.JsonArray before, int currentMessage)
+            => _window.OnCompacted(_tab, before, currentMessage);
     }
 
     private int _tabCounter;

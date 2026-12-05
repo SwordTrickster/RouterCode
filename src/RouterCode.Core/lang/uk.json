@@ -656,6 +656,13 @@
   "Key OK.": "Ключ дійсний.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Ліміт ключа {0}, залишилося {1} — це власний ліміт ключа, а не баланс вашого облікового запису",
   "{0} of {1} key limit left": "Залишилося {0} з {1} ліміту ключа",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Фактичний баланс облікового запису (може бути меншим): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Фактичний баланс облікового запису (може бути меншим): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "Розмова наближається до ліміту контексту моделі — її буде стиснуто перед наступним кроком…",
+  "The conversation is too long for this model — compacting it and trying again…": "Розмова задовга для цієї моделі — стиснення й повторна спроба…",
+  "Conversation compacted ({0} messages → summary).": "Розмову стиснуто (повідомлень: {0} → підсумок).",
+  "Summarising part {0} of {1}…": "Стиснення частини {0} з {1}…",
+  "before compaction": "до стиснення",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "Повний чат до стиснення збережено в списку чатів як «{0}».",
+  "Could not keep a copy of the full chat: {0}": "Не вдалося зберегти копію повного чату: {0}"
  }
 }

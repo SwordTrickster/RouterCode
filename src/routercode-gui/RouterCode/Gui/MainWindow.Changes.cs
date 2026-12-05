@@ -210,6 +210,57 @@ internal sealed partial class MainWindow
         foreach (var c in gone.Where(c => c.Stored >= 0)) SessionStore.DeleteImage(tab.Agent.Cwd, tab.Id, c.Stored);
     }
 
+    // ---------- after compaction: keep the full chat as a copy ----------
+
+    /// <summary>
+    /// Saves the uncompacted conversation as its own chat ("↳ title · before compaction"), so nothing that was in
+    /// it is lost, and keeps undo data only for the message that is still running.
+    /// </summary>
+    private void OnCompacted(ChatTab tab, JsonArray before, int currentMessage)
+    {
+        if (tab.Agent is { } agent && before.Count > 1)
+        {
+            try
+            {
+                string id = Guid.NewGuid().ToString("N");
+                var extras = new JsonArray();
+                int n = 0;
+                foreach (var (entry, image) in tab.Extras)
+                {
+                    var copy = (JsonObject)entry.DeepClone();
+                    copy.Remove("img");
+                    if (image != null)
+                    {
+                        copy["img"] = n;
+                        SessionStore.SaveImage(agent.Cwd, id, n++, image);
+                    }
+                    extras.Add(copy);
+                }
+                string title = tab.Title + " · " + L.T("before compaction");
+                SessionStore.Save(new SessionData(id, agent.Cwd, _config.Model, title, tab.Id, 0, (JsonArray)before.DeepClone(),
+                    agent.TotalIn, agent.TotalOut, agent.TotalCost, 0, extras: extras));
+                Notice(tab, L.F("The full chat before compaction is kept as \"{0}\" in the chat list.", title), NoticeKind.Info);
+                RefreshSidebar();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Notice(tab, L.F("Could not keep a copy of the full chat: {0}", ex.Message), NoticeKind.Warning);
+            }
+        }
+        // file changes of the running message stay undoable; older ones refer to messages that are gone now
+        int running = tab.TurnMessage;
+        DropCheckpoints(tab, c => currentMessage < 0 || c.Message != running);
+        if (currentMessage >= 0)
+        {
+            lock (tab.Checkpoints)
+                for (int i = 0; i < tab.Checkpoints.Count; i++)
+                    tab.Checkpoints[i] = tab.Checkpoints[i] with { Message = currentMessage };
+            tab.TurnMessage = currentMessage;
+        }
+        SaveTab(tab);
+        UpdateStatus();
+    }
+
     // ---------- background commands ----------
 
     private void ShowJobs(string arg)

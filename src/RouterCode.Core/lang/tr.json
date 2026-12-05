@@ -656,6 +656,13 @@
   "Key OK.": "Anahtar geçerli.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Anahtar limiti {0}, kalan {1} — bu anahtarın kendi limitidir, hesap bakiyeniz değil",
   "{0} of {1} key limit left": "{1} anahtar limitinden {0} kaldı",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Gerçek hesap bakiyeniz (daha düşük olabilir): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Gerçek hesap bakiyeniz (daha düşük olabilir): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "Konuşma modelin bağlam sınırına yaklaşıyor — bir sonraki adımdan önce özetleniyor…",
+  "The conversation is too long for this model — compacting it and trying again…": "Konuşma bu model için çok uzun — özetleniyor ve yeniden deneniyor…",
+  "Conversation compacted ({0} messages → summary).": "Konuşma özetlendi ({0} mesaj → özet).",
+  "Summarising part {0} of {1}…": "{1} bölümden {0}. bölüm özetleniyor…",
+  "before compaction": "özetlemeden önce",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "Özetlemeden önceki tam sohbet, sohbet listesinde \"{0}\" olarak saklanıyor.",
+  "Could not keep a copy of the full chat: {0}": "Tam sohbetin bir kopyası saklanamadı: {0}"
  }
 }

@@ -50,6 +50,9 @@ public sealed class Agent
 
 	private long _turnCached;
 
+	/// <summary>While true, streamed text isn't shown (summaries made during compaction).</summary>
+	private bool _quiet;
+
 	/// <summary>Start of the user message that carries pictures read with read_file (not one of your messages).</summary>
 	public const string AutoPicturePrefix = "[Pictures from read_file:";
 
@@ -503,7 +506,7 @@ public sealed class Agent
 					if (text6 != null && text6.Length > 0)
 					{
 						any = true;
-						_host.Reasoning(text6);
+						if (!_quiet) _host.Reasoning(text6);
 					}
 					if (jsonObject3["reasoning_details"] is JsonArray jsonArray2)
 					{
@@ -514,7 +517,7 @@ public sealed class Agent
 					{
 						any = true;
 						r.Text.Append(text7);
-						_host.Text(text7);
+						if (!_quiet) _host.Text(text7);
 					}
 					if (!(jsonObject3["tool_calls"] is JsonArray jsonArray3))
 					{
@@ -555,7 +558,7 @@ public sealed class Agent
 				r.Cancelled = true;
 			}
 		}
-		if (any)
+		if (any && !_quiet)
 		{
 			_host.EndAssistant(r.Text.ToString());
 		}
@@ -752,6 +755,7 @@ public sealed class Agent
 		try
 		{
 			int step = 0;
+			bool recovered = false;
 			while (true)
 			{
 				if (step >= 200)
@@ -764,10 +768,23 @@ public sealed class Agent
 					_host.Notice(blocked, NoticeKind.Error);
 					break;
 				}
+				if (step > 0 && NearContextLimit())
+				{
+					_host.Notice(L.T("The conversation is getting close to the model's context limit — compacting it before the next step…"));
+					if (!await CompactCore(cts.Token, keepCurrentRequest: true)) break;
+				}
 				StreamResult streamResult;
 				try
 				{
 					streamResult = await Stream(Messages, true, cts.Token);
+				}
+				catch (ApiException ex1) when (IsContextError(ex1.Message) && !recovered)
+				{
+					// too long for this model/provider: compact (in parts) and try the same step again
+					recovered = true;
+					_host.Notice(L.T("The conversation is too long for this model — compacting it and trying again…"), NoticeKind.Warning);
+					if (!await CompactCore(cts.Token, keepCurrentRequest: true)) break;
+					continue;
 				}
 				catch (OperationCanceledException) when (cts.IsCancellationRequested)
 				{
@@ -918,53 +935,210 @@ public sealed class Agent
 			_host.Notice(L.T("Nothing to compact."));
 			return;
 		}
-		JsonArray jsonArray = (JsonArray)Messages.DeepClone();
-		jsonArray.Add((JsonNode?)new JsonObject
-		{
-			["role"] = "user",
-			["content"] = "Write a concise but complete summary of this conversation so far so that work can continue from it: the user's goals, decisions made, files read or changed (with paths), commands run and their outcomes, and what is still to do. Reply with the summary only."
-		});
 		using CancellationTokenSource cts = new CancellationTokenSource();
 		_cts = cts;
 		try
 		{
-			_host.Notice(L.T("Compacting the conversation…"));
-			if (SpendGuard.Blocked(Config) is { } blockedCompact)
-			{
-				_host.Notice(blockedCompact, NoticeKind.Error);
-				return;
-			}
-			StreamResult r = await Stream(jsonArray, false, cts.Token);
-			if (r.Cancelled || r.Text.Length == 0)
-			{
-				_host.Notice(L.T("Compaction cancelled."), NoticeKind.Warning);
-				return;
-			}
-			await ResetAsync();
-			Messages.Add((JsonNode?)new JsonObject
-			{
-				["role"] = "user",
-				["content"] = "Summary of our conversation so far:\n\n" + r.Text
-			});
-			Messages.Add((JsonNode?)new JsonObject
-			{
-				["role"] = "assistant",
-				["content"] = "Got it — I'll continue from this summary."
-			});
-			_host.Notice(L.T("Conversation compacted."), NoticeKind.Success);
-		}
-		catch (OperationCanceledException)
-		{
-			_host.Notice(L.T("Compaction cancelled."), NoticeKind.Warning);
-		}
-		catch (Exception ex2) when (((ex2 is ApiException || ex2 is HttpRequestException) ? 1 : 0) != 0)
-		{
-			_host.Notice(L.F("Compaction failed: {0}", ex2.Message), NoticeKind.Error);
+			await CompactCore(cts.Token, keepCurrentRequest: false);
 		}
 		finally
 		{
 			_cts = null;
 		}
+	}
+
+	/// <summary>"The prompt is too long" errors from OpenRouter or a provider.</summary>
+	internal static bool IsContextError(string message)
+	{
+		string m = message.ToLowerInvariant();
+		return m.Contains("context_length_exceeded") || m.Contains("context length") || m.Contains("context window")
+			|| (m.Contains("too long") && (m.Contains("prompt") || m.Contains("input") || m.Contains("token")))
+			|| (m.Contains("maximum") && m.Contains("token") && m.Contains("exceed"));
+	}
+
+	/// <summary>Rough token count of the history (about 3.5 characters per token, pictures ~1000).</summary>
+	private long EstimateTokens(JsonArray messages)
+	{
+		long chars = 0, pictures = 0;
+		foreach (JsonNode? m in messages)
+		{
+			if (m?["content"] is JsonArray parts)
+			{
+				foreach (JsonObject p in parts.OfType<JsonObject>())
+				{
+					if (p["type"]?.ToString() == "image_url") pictures++;
+					else chars += p["text"]?.ToString().Length ?? 0;
+				}
+			}
+			else
+			{
+				chars += m?["content"]?.ToString().Length ?? 0;
+			}
+			chars += m?["tool_calls"]?.ToJsonString().Length ?? 0;
+		}
+		return (long)(chars / 3.5) + pictures * 1000;
+	}
+
+	/// <summary>Over 85 % of the model's context (as far as RouterCode knows it).</summary>
+	private bool NearContextLimit()
+	{
+		long context = ModelCache.Find(Config.Model)?.Context ?? 0;
+		return context > 0 && Config.AutoCompact && EstimateTokens(Messages) > context * 0.85;
+	}
+
+	/// <summary>One message as plain text for a summary; long tool outputs and texts are shortened, pictures named.</summary>
+	private static string RenderForSummary(JsonNode? m)
+	{
+		string role = m?["role"]?.ToString() ?? "";
+		static string Cut(string s, int max) => s.Length <= max ? s : s[..(max * 2 / 3)] + $"\n…[{s.Length - max} characters left out]…\n" + s[^(max / 3)..];
+		string text = TextOf(m?["content"]);
+		int pictures = m?["content"] is JsonArray parts ? parts.OfType<JsonObject>().Count(p => p["type"]?.ToString() == "image_url") : 0;
+		var sb = new StringBuilder();
+		switch (role)
+		{
+			case "user":
+				sb.Append(IsAutoMessage(m) ? "[Pictures the assistant opened]" : "USER: " + Cut(text, 12000));
+				break;
+			case "assistant":
+				if (text.Length > 0) sb.Append("ASSISTANT: ").Append(Cut(text, 12000));
+				if (m?["tool_calls"] is JsonArray calls)
+					foreach (var c in calls.OfType<JsonObject>())
+						sb.Append("\nASSISTANT CALLED ").Append(c["function"]?["name"]).Append(' ').Append(Cut(c["function"]?["arguments"]?.ToString() ?? "", 1500));
+				break;
+			case "tool":
+				sb.Append("TOOL RESULT: ").Append(Cut(text, 3000));
+				break;
+			default:
+				return "";
+		}
+		if (pictures > 0) sb.Append($"\n[{pictures} picture(s)]");
+		return sb.ToString();
+	}
+
+	private const string SummaryInstruction = "Write a concise but complete summary of this conversation so far so that work can continue from it: the user's goals, decisions made, important facts learned, files read or changed (with paths), commands run and their outcomes, and what is still to do. Reply with the summary only.";
+
+	/// <summary>
+	/// Replaces the history with a summary. The history is summarised in parts that fit the model (each part
+	/// together with the summary so far), so even a conversation that is already too long can be compacted.
+	/// keepCurrentRequest keeps your latest message after the summary, so a running task can continue.
+	/// </summary>
+	private async Task<bool> CompactCore(CancellationToken ct, bool keepCurrentRequest)
+	{
+		if (SpendGuard.Blocked(Config) is { } blocked)
+		{
+			_host.Notice(blocked, NoticeKind.Error);
+			return false;
+		}
+		_host.Notice(L.T("Compacting the conversation…"));
+		JsonArray before = (JsonArray)Messages.DeepClone();
+		int keepIndex = -1;
+		if (keepCurrentRequest)
+			for (int i = Messages.Count - 1; i > 0; i--)
+				if (Messages[i]?["role"]?.ToString() == "user" && !IsAutoMessage(Messages[i])) { keepIndex = i; break; }
+		JsonNode? keep = keepIndex > 0 ? Messages[keepIndex]!.DeepClone() : null;
+		var texts = new List<string>();
+		for (int i = 1; i < Messages.Count; i++)
+		{
+			if (i == keepIndex) continue;
+			string t = RenderForSummary(Messages[i]);
+			if (t.Length > 0) texts.Add(t);
+		}
+		if (texts.Count == 0)
+		{
+			_host.Notice(L.T("Nothing to compact."));
+			return false;
+		}
+		long context = ModelCache.Find(Config.Model)?.Context ?? 0;
+		long budget = context > 0 ? Math.Clamp(context / 2, 3000, 120000) : 40000; // tokens per part
+		string summary = "";
+		_quiet = true;
+		try
+		{
+			for (int attempt = 0; attempt < 8; attempt++)
+			{
+				try
+				{
+					summary = await SummariseInParts(texts, budget, ct);
+					break;
+				}
+				catch (ApiException ex) when (IsContextError(ex.Message) && attempt < 7 && budget > 1000)
+				{
+					budget /= 2; // the provider accepts less than the model list says: smaller parts
+				}
+			}
+		}
+		catch (OperationCanceledException)
+		{
+			_host.Notice(L.T("Compaction cancelled."), NoticeKind.Warning);
+			return false;
+		}
+		catch (Exception ex) when (ex is ApiException or HttpRequestException)
+		{
+			_host.Notice(L.F("Compaction failed: {0}", ex.Message), NoticeKind.Error);
+			return false;
+		}
+		finally
+		{
+			_quiet = false;
+		}
+		if (summary.Length == 0)
+		{
+			_host.Notice(L.T("Compaction cancelled."), NoticeKind.Warning);
+			return false;
+		}
+		JsonNode system = Messages.Count > 0 && Messages[0]?["role"]?.ToString() == "system" ? Messages[0]!.DeepClone() : new JsonObject { ["role"] = "system", ["content"] = await SystemPromptAsync() };
+		Messages = new JsonArray
+		{
+			system,
+			new JsonObject { ["role"] = "user", ["content"] = "Summary of our conversation so far:\n\n" + summary },
+			new JsonObject { ["role"] = "assistant", ["content"] = "Got it — I'll continue from this summary." }
+		};
+		int current = -1;
+		if (keep != null)
+		{
+			Messages.Add(keep);
+			current = Messages.Count - 1;
+		}
+		LastPrompt = EstimateTokens(Messages);
+		_host.Notice(L.F("Conversation compacted ({0} messages → summary).", before.Count - 1), NoticeKind.Success);
+		if (_host is ICompactHost compactHost) compactHost.Compacted(before, current);
+		return true;
+	}
+
+	/// <summary>Summarises the texts in parts of at most budget tokens, carrying the summary from part to part.</summary>
+	private async Task<string> SummariseInParts(List<string> texts, long budget, CancellationToken ct)
+	{
+		long maxChars = (long)(budget * 3.5);
+		var parts = new List<string>();
+		var current = new StringBuilder();
+		foreach (string t in texts)
+		{
+			string piece = t.Length > maxChars ? t[..(int)(maxChars * 2 / 3)] + "\n…[shortened]…\n" + t[^(int)(maxChars / 4)..] : t;
+			if (current.Length > 0 && current.Length + piece.Length + 2 > maxChars)
+			{
+				parts.Add(current.ToString());
+				current.Clear();
+			}
+			current.Append(piece).Append("\n\n");
+		}
+		if (current.Length > 0) parts.Add(current.ToString());
+		string summary = "";
+		for (int i = 0; i < parts.Count; i++)
+		{
+			if (parts.Count > 1) _host.Notice(L.F("Summarising part {0} of {1}…", i + 1, parts.Count));
+			string prompt = (summary.Length > 0 ? "Summary of the earlier part of the conversation:\n\n" + summary + "\n\n" : "")
+				+ (parts.Count > 1 ? $"Conversation, part {i + 1} of {parts.Count}:\n\n" : "Conversation:\n\n") + parts[i]
+				+ "\n\n" + SummaryInstruction + (summary.Length > 0 ? " Include everything important from the earlier summary as well." : "");
+			var request = new JsonArray
+			{
+				new JsonObject { ["role"] = "system", ["content"] = "You summarise conversations between a user and a coding assistant, keeping every fact needed to continue the work." },
+				new JsonObject { ["role"] = "user", ["content"] = prompt }
+			};
+			StreamResult r = await Stream(request, false, ct);
+			if (r.Cancelled) throw new OperationCanceledException();
+			if (r.Text.Length > 0) summary = r.Text.ToString();
+		}
+		return summary;
 	}
 
 	public async Task<string> RunUserCommand(string P_0)

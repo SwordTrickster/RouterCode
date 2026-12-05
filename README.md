@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/routercode-logo.png" width="128" alt="RouterCode logo"></p>
 
-# RouterCode 1.21
+# RouterCode 1.21.1
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
@@ -135,9 +135,14 @@ keys, which RouterCode deliberately doesn't use).
   use *📎 Attach* or drop picture files into the window. They go along with your message; Retry keeps them.
 - **Task list:** for bigger jobs the agent keeps a checklist (*Tasks · 2/5 done*) above the message box and ticks
   items off as it works. ✕ hides it.
-- **Context meter and auto-compact:** the status bar shows how much of the model's context the chat uses
-  (e.g. *42k / 200k ctx · 21%*). From 80 % on, RouterCode summarises the chat before your next message;
-  `/compact auto off` turns that off.
+- **Context meter and compaction:** the status bar shows how much of the model's context the chat uses
+  (e.g. *42k / 200k ctx · 21%*). From 80 % on, RouterCode summarises the chat before your next message, and
+  between the agent's steps from 85 % on; `/compact auto off` turns that off. If a provider still answers
+  "the prompt exceeds the context window" (some accept less than the model list says), RouterCode compacts and
+  retries by itself. Long chats are summarised **in parts** that fit the model, each part with the summary so far
+  (long tool outputs shortened, pictures named) — so even a chat that is already too long can be compacted with
+  `/compact`. The **full chat is kept**: before compacting, RouterCode saves it as its own entry
+  *"↳ title · before compaction"* in the chat list.
 - **`/init`** lets the agent write `AGENTS.md`, a guide to the project for coding agents (build/test commands,
   structure, conventions). **`# note`** (a message starting with `# `) adds a line to `AGENTS.md` straight away.
 - **Your own commands:** every Markdown file in `.routercode\commands\` of the project (or in `commands\` next to

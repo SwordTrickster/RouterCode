@@ -656,6 +656,13 @@
   "Key OK.": "密钥有效。",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "密钥限额 {0}，剩余 {1} — 这是密钥自身的限额，不是您的账户余额",
   "{0} of {1} key limit left": "密钥限额 {1}，剩余 {0}",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "您的实际账户余额（可能更低）：openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "您的实际账户余额（可能更低）：openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "对话接近模型的上下文上限 — 将在下一步之前压缩…",
+  "The conversation is too long for this model — compacting it and trying again…": "对话对此模型来说太长 — 正在压缩并重试…",
+  "Conversation compacted ({0} messages → summary).": "对话已压缩（{0} 条消息 → 摘要）。",
+  "Summarising part {0} of {1}…": "正在摘要第 {0} 部分（共 {1} 部分）…",
+  "before compaction": "压缩前",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "压缩前的完整聊天保存在聊天列表中，名为“{0}”。",
+  "Could not keep a copy of the full chat: {0}": "无法保留完整聊天的副本：{0}"
  }
 }

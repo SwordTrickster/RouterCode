@@ -656,6 +656,13 @@
   "Key OK.": "Ključ je u redu.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Ograničenje ključa {0}, preostalo {1} — to je ograničenje samog ključa, ne stanje tvog računa",
   "{0} of {1} key limit left": "Preostalo {0} od {1} ograničenja ključa",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Stvarno stanje tvog računa (može biti niže): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Stvarno stanje tvog računa (može biti niže): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "Razgovor se približava ograničenju konteksta modela — sažima se prije sljedećeg koraka…",
+  "The conversation is too long for this model — compacting it and trying again…": "Razgovor je predug za ovaj model — sažimanje i novi pokušaj…",
+  "Conversation compacted ({0} messages → summary).": "Razgovor sažet ({0} poruka → sažetak).",
+  "Summarising part {0} of {1}…": "Sažimanje dijela {0} od {1}…",
+  "before compaction": "prije sažimanja",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "Cijeli razgovor prije sažimanja ostaje u popisu razgovora kao „{0}“.",
+  "Could not keep a copy of the full chat: {0}": "Nije moguće sačuvati kopiju cijelog razgovora: {0}"
  }
 }

@@ -1035,7 +1035,6 @@ internal sealed partial class MainWindow
         SetBusy(tab, true);
         try { await agent.Compact(); }
         finally { SetBusy(tab, false); }
-        DropCheckpoints(tab, _ => true); // message numbers changed
     }
 
     /// <summary>The model's context size in tokens, or 0 when unknown.</summary>
@@ -1051,7 +1050,6 @@ internal sealed partial class MainWindow
         SetBusy(tab, true);
         try { await agent.Compact(); }
         finally { SetBusy(tab, false); }
-        DropCheckpoints(tab, _ => true);
     }
 
     private async Task ExecuteSlash(string text)

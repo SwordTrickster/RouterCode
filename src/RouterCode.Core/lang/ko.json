@@ -656,6 +656,13 @@
   "Key OK.": "키가 유효합니다.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "키 한도 {0}, 남은 금액 {1} — 키 자체의 한도이며 계정 잔액이 아닙니다",
   "{0} of {1} key limit left": "키 한도 {1} 중 {0} 남음",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "실제 계정 잔액(더 적을 수 있음): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "실제 계정 잔액(더 적을 수 있음): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "대화가 모델의 컨텍스트 한도에 가까워지고 있습니다 — 다음 단계 전에 요약합니다…",
+  "The conversation is too long for this model — compacting it and trying again…": "대화가 이 모델에 너무 깁니다 — 요약한 후 다시 시도합니다…",
+  "Conversation compacted ({0} messages → summary).": "대화를 요약했습니다 (메시지 {0}개 → 요약).",
+  "Summarising part {0} of {1}…": "{1}개 중 {0}번째 부분을 요약하는 중…",
+  "before compaction": "요약 전",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "요약 전의 전체 채팅은 채팅 목록에 “{0}”(으)로 보관됩니다.",
+  "Could not keep a copy of the full chat: {0}": "전체 채팅의 사본을 보관하지 못했습니다: {0}"
  }
 }

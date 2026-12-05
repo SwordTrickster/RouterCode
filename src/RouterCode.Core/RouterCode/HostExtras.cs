@@ -11,6 +11,15 @@ public interface IFileWatchHost
 	void BeforeFileChange(string path, byte[]? original, bool tooLarge);
 }
 
+/// <summary>
+/// Optional: told after the conversation was compacted, with the full history from before (so it can be kept
+/// as a copy) and the index of your current message in the new, short history (-1 if none).
+/// </summary>
+public interface ICompactHost
+{
+	void Compacted(System.Text.Json.Nodes.JsonArray before, int currentMessage);
+}
+
 /// <summary>Optional: shows the agent's task list (update_todos).</summary>
 public interface ITodoHost
 {

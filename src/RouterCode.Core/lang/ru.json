@@ -656,6 +656,13 @@
   "Key OK.": "Ключ в порядке.",
   "Key limit {0}, {1} left — this is the key's own limit, not your account balance": "Лимит ключа {0}, осталось {1} — это собственный лимит ключа, а не баланс вашего аккаунта",
   "{0} of {1} key limit left": "Осталось {0} из {1} лимита ключа",
-  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Фактический баланс аккаунта (может быть меньше): openrouter.ai/settings/credits"
+  "Your actual account balance (it can be lower): openrouter.ai/settings/credits": "Фактический баланс аккаунта (может быть меньше): openrouter.ai/settings/credits",
+  "The conversation is getting close to the model's context limit — compacting it before the next step…": "Разговор приближается к лимиту контекста модели — он будет сжат перед следующим шагом…",
+  "The conversation is too long for this model — compacting it and trying again…": "Разговор слишком длинный для этой модели — сжатие и повторная попытка…",
+  "Conversation compacted ({0} messages → summary).": "Разговор сжат (сообщений: {0} → сводка).",
+  "Summarising part {0} of {1}…": "Сжатие части {0} из {1}…",
+  "before compaction": "до сжатия",
+  "The full chat before compaction is kept as \"{0}\" in the chat list.": "Полный чат до сжатия сохранён в списке чатов как «{0}».",
+  "Could not keep a copy of the full chat: {0}": "Не удалось сохранить копию полного чата: {0}"
  }
 }

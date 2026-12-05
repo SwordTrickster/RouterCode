@@ -86,6 +86,13 @@ try
     Check(Config.IsModelId("anthropic/claude-sonnet-4.5:online"), "a model id is accepted");
     Check(!Config.IsModelId("a b") && !Config.IsModelId(""), "invalid model ids are refused");
 
+    // ---- "too long" errors are recognised (they start the automatic compaction) ----
+    Check(Agent.IsContextError("BadRequest: The prompt exceeds the context window this endpoint can start from. Compact the conversation and retry."), "OpenRouter context-window error recognised");
+    Check(Agent.IsContextError("{\"code\":\"context_length_exceeded\"}"), "context_length_exceeded recognised");
+    Check(Agent.IsContextError("This model's maximum context length is 128000 tokens. However, you requested 140000 tokens"), "OpenAI-style context error recognised");
+    Check(!Agent.IsContextError("Rate limit exceeded, retry in 10s"), "a rate limit is not a context error");
+    Check(!Agent.IsContextError("Invalid API key"), "a key error is not a context error");
+
     // ---- sign-in with OpenRouter (PKCE) ----
     Check(OpenRouterSignIn.Challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", "PKCE challenge matches the RFC 7636 example");
     var cb = OpenRouterSignIn.ParseCallback("GET /callback?code=abc%2B1&state=xyz HTTP/1.1");
